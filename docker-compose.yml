@@ -1,0 +1,29 @@
+# Single-host deployment (EC2 / Lightsail). Copy .env.example to .env first.
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${PGDATABASE:-biapi}
+      POSTGRES_USER: ${PGUSER:-biapiUser}
+      POSTGRES_PASSWORD: ${PGPASSWORD:?set PGPASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PGUSER:-biapiUser} -d ${PGDATABASE:-biapi}"]
+      interval: 5s
+      retries: 10
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      PGHOST: db
+      PGSSLMODE: disable
+    ports:
+      - "127.0.0.1:3005:3005"   # put HTTPS (Caddy/ALB/VPN) in front; do not expose directly
+volumes:
+  pgdata:

@@ -1,0 +1,5 @@
+node_modules
+.next
+.env
+.git
+mock-bi-api/node_modules

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { Client } from 'pg';
+import { pgSsl } from '../lib/pgssl';
 
 function loadEnv() {
   const envPath = path.join(process.cwd(), '.env');
@@ -26,6 +27,7 @@ async function main() {
     database: process.env.PGDATABASE || 'biapi',
     user: process.env.PGUSER || 'biapiUser',
     password: process.env.PGPASSWORD || '',
+    ssl: pgSsl(),
   });
   await client.connect();
   await client.query(`

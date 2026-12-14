@@ -110,10 +110,29 @@ async function tick() {
   }
 }
 
+async function failInterruptedRuns() {
+  // No run can legitimately be active at process start, so anything still
+  // queued/running was interrupted by a restart and would block its schedule.
+  const rows = await query<{ id: string; event_id: string; event_name: string }>(
+    `UPDATE jobui_event_runs
+     SET status = 'error', finished_at = now(),
+         error = 'Interrupted by application restart',
+         log_text = log_text || 'Interrupted by application restart\n'
+     WHERE status IN ('queued','running')
+     RETURNING id, event_id, event_name`
+  );
+  for (const row of rows) {
+    await logActivity('job_error', `${row.event_name}: Interrupted by application restart`, row.event_id, row.id);
+  }
+  if (rows.length) console.log(`Marked ${rows.length} interrupted run(s) as failed`);
+}
+
 export function startScheduler() {
   if (timer) return;
   console.log('Simphony BI scheduler started (15s tick)');
-  void tick();
+  void failInterruptedRuns()
+    .catch((err) => console.error('failed to clean up interrupted runs', err))
+    .then(() => tick());
   timer = setInterval(() => void tick(), 15_000);
 }
 
