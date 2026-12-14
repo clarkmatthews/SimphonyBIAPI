@@ -52,6 +52,15 @@ On Integration Manager Settings use:
 
 See [`mock-bi-api/README.md`](mock-bi-api/README.md).
 
+## Deploying (Docker / AWS)
+
+The scheduler runs inside the Next.js server process, so run **exactly one instance** (not Lambda/Amplify, and not multiple tasks).
+
+- Single host: `cp .env.example .env`, set `PGPASSWORD`, `APP_LOGIN_PASSWORD`, `SESSION_SECRET`, then `docker compose up -d --build`. Put HTTPS in front and set `COOKIE_SECURE=true`.
+- ECS Fargate + RDS: build the `Dockerfile`, desired count 1, minimum healthy 0% / maximum 100%, set `PGSSLMODE=require` (and `PGSSLROOTCERT` with the RDS CA bundle).
+- The app requires login. In production it returns 503 until `APP_LOGIN_PASSWORD` and `SESSION_SECRET` are set.
+- Runs left `running` by a restart are marked failed at startup.
+
 ## Docs
 
 - [Authenticate](https://docs.oracle.com/en/industries/food-beverage/back-office/20.1/biapi/authenticate.html)

@@ -1,4 +1,5 @@
 import { Pool } from 'pg';
+import { pgSsl } from './pgssl';
 
 function loadEnvFallback() {
   if (process.env.PGDATABASE) return;
@@ -35,6 +36,7 @@ export const pool =
     database: process.env.PGDATABASE || 'biapi',
     user: process.env.PGUSER || 'biapiUser',
     password: process.env.PGPASSWORD || '',
+    ssl: pgSsl(),
   });
 
 if (process.env.NODE_ENV !== 'production') {

@@ -6,7 +6,7 @@ import { JobRunTable } from '@/components/JobRunTable';
 import { StatusBadge, formatElapsed, formatWhen } from '@/components/StatusBadge';
 
 export default function HomePage() {
-  const [status, setStatus] = useState<Record<string, unknown> | null>(null);
+  const [status, setStatus] = useState<Record<string, any> | null>(null);
   const [active, setActive] = useState<any[]>([]);
   const [upcoming, setUpcoming] = useState<any[]>([]);
   const [recent, setRecent] = useState<any[]>([]);

@@ -19,7 +19,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const [profileName, setProfileName] = useState('');
 
   async function loadScheduler() {
+    if (pathname === '/login') return;
     const res = await fetch('/api/scheduler', { cache: 'no-store' });
+    if (!res.ok) return;
     const data = await res.json();
     setEnabled(Boolean(data.enabled));
     setProfileName(data.activeProfileName || '');
@@ -48,6 +50,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     });
     setEnabled(next);
   }
+
+  async function signOut() {
+    await fetch('/api/login', { method: 'DELETE' });
+    window.location.href = '/login';
+  }
+
+  if (pathname === '/login') return <main className="p-6">{children}</main>;
 
   return (
     <div className="min-h-screen grid grid-cols-[220px_1fr]">
@@ -90,6 +99,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${enabled ? 'left-6' : 'left-0.5'}`} />
               </button>
             </label>
+            <button type="button" onClick={() => void signOut()} className="text-sm text-slate-400 hover:text-slate-200">
+              Sign out
+            </button>
           </div>
         </header>
         <main className="p-6">{children}</main>
