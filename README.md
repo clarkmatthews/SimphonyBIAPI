@@ -89,8 +89,6 @@ Execution History
 Settings
 <img width="1221" height="563" alt="image" src="https://github.com/user-attachments/assets/459a801a-65dc-4d62-9482-285f35903d23" />
 
-Yes, this project was designed by me and Cursor/Grok.
-
 This project is MIT licensed and may be used, forked, copied, modified, for any purpose the borrower desires. I am not responsible for any of the use or misuse of this code. Some of the materials related to this project were inherited from Oracle Simphony documentation and/or borrowed design ideas from Cronicle. I do not warranty or support the use of this freely available code. I tested this outside of production environments and cannot guarantee it's production capability. This whole project was done to simply test possibilities.
 
 
